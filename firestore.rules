@@ -76,7 +76,7 @@ service cloud.firestore {
     // Le document ne contient AUCUNE donnée privée (c'est une fiche quasi publique).
     match /professionals/{proId} {
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if resource.data.isVerified == true;
       allow create, delete: if false;
 
       // Le professionnel ne peut modifier que ces champs : jamais isVerified, accountRole, email.

@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild
+.cxx
+# Ne JAMAIS versionner ces fichiers :
+/app/google-services.json
+*.jks
+*.keystore
+*service-account*.json

@@ -1,0 +1,322 @@
+rules_version = '2';
+
+// =====================================================================================
+//  Para.tn — Espace Professionnel : règles de sécurité Cloud Firestore (VERSION DÉVELOPPEMENT — contient un bloc DEV ONLY)
+//
+//  Principes :
+//   1. Tout est refusé par défaut : seul ce qui est écrit ci-dessous est autorisé.
+//   2. Les contrôles de rôle sont refaits ICI (serveur). Le client Android peut être modifié
+//      par un attaquant : il ne faut jamais s'y fier.
+//   3. Un professionnel n'accède qu'à SES données ; un secrétaire uniquement aux cabinets qui
+//      l'ont autorisé (document secretariats/{secretaire}/authorizations/{professionnel}).
+//   4. Un compte professionnel doit être "isVerified == true" (posé par l'administrateur).
+//   5. Les écritures sont limitées à une liste blanche de champs (affectedKeys().hasOnly()).
+//
+//  Ces règles N'ONT PAS été exécutées dans l'émulateur par l'auteur : testez-les (docs/TESTING.md).
+// =====================================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------ fonctions
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function proPath(proId) {
+      return /databases/$(database)/documents/professionals/$(proId);
+    }
+
+    function isVerifiedPro(proId) {
+      return get(proPath(proId)).data.isVerified == true;
+    }
+
+    // L'utilisateur connecté EST ce professionnel (et il est vérifié).
+    function isOwner(proId) {
+      return signedIn() && request.auth.uid == proId && isVerifiedPro(proId);
+    }
+
+    // L'utilisateur connecté est un secrétaire autorisé par ce professionnel (vérifié).
+    function isSecretaryOf(proId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/secretariats/$(request.auth.uid)/authorizations/$(proId))
+        && isVerifiedPro(proId);
+    }
+
+    // Accès "équipe du cabinet" = professionnel lui-même OU secrétaire autorisé.
+    function canAccessPro(proId) {
+      return isOwner(proId) || isSecretaryOf(proId);
+    }
+
+    function isProfessionalAccount() {
+      return signedIn() && exists(proPath(request.auth.uid));
+    }
+
+    function validTransition(from, to) {
+      return from == to
+        || (from == 'NEW' && to in ['VIEWED', 'CONTACTED', 'ACCEPTED', 'REFUSED', 'CLOSED'])
+        || (from == 'VIEWED' && to in ['CONTACTED', 'ACCEPTED', 'REFUSED', 'CLOSED'])
+        || (from == 'CONTACTED' && to in ['ACCEPTED', 'REFUSED', 'CLOSED'])
+        || (from == 'ACCEPTED' && to == 'CLOSED')
+        || (from == 'REFUSED' && to == 'CLOSED');
+    }
+
+    function validProfile(d) {
+      return d.firstName is string && d.firstName.size() > 0 && d.firstName.size() <= 60
+        && d.lastName is string && d.lastName.size() > 0 && d.lastName.size() <= 60
+        && d.phone is string && d.phone.size() <= 20
+        && d.specialty is string && d.specialty.size() <= 80
+        && d.cabinetName is string && d.cabinetName.size() <= 100
+        && d.address is string && d.address.size() <= 200
+        && d.profileImageUrl is string && d.profileImageUrl.size() <= 500
+        && (d.profileImageUrl == '' || d.profileImageUrl.matches('https://.*'));
+    }
+
+    // ------------------------------------------------------------------ professionals
+    // Créés / vérifiés uniquement par l'administrateur (console ou Admin SDK : ils ignorent les règles).
+    // Le document ne contient AUCUNE donnée privée (c'est une fiche quasi publique).
+    match /professionals/{proId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, delete: if false;
+
+      // Le professionnel ne peut modifier que ces champs : jamais isVerified, accountRole, email.
+      allow update: if signedIn() && request.auth.uid == proId
+        && resource.data.isVerified == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['firstName', 'lastName', 'phone', 'specialty', 'cabinetName', 'address', 'profileImageUrl'])
+        && validProfile(request.resource.data);
+
+      // Équipe : copie lisible par le professionnel uniquement.
+      match /team/{secId} {
+        allow read: if signedIn() && request.auth.uid == proId;
+        allow create, update: if isOwner(proId)
+          && request.resource.data.secretaryId == secId
+          && exists(/databases/$(database)/documents/secretariats/$(secId));
+        allow delete: if isOwner(proId);
+      }
+    }
+
+    // ------------------------------------------------------------------ secretariats
+    match /secretariats/{secId} {
+      allow get: if signedIn() && (request.auth.uid == secId || isProfessionalAccount());
+      allow list: if isProfessionalAccount();   // recherche par e-mail dans "Gérer mon secrétariat"
+      allow write: if false;                    // comptes créés par l'administrateur
+
+      // Autorisations : posées/retirées par le PROFESSIONNEL concerné (jamais par le secrétaire).
+      match /authorizations/{proId} {
+        allow get, list: if signedIn() && (request.auth.uid == secId || request.auth.uid == proId);
+        allow create: if isOwner(proId) && request.resource.data.professionalId == proId;
+        allow delete: if isOwner(proId) || (signedIn() && request.auth.uid == secId);
+        allow update: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------ appointment_requests
+    match /appointment_requests/{reqId} {
+      allow get, list: if signedIn()
+        && (resource.data.patientId == request.auth.uid || canAccessPro(resource.data.professionalId));
+
+      // Création : par le PATIENT (application patient), pour un professionnel vérifié.
+      allow create: if signedIn()
+        && request.resource.data.patientId == request.auth.uid
+        && request.resource.data.status == 'NEW'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['patientId', 'professionalId', 'patientName', 'patientPhone',
+             'patientEmail', 'patientAddress', 'requestedService', 'requestedDate', 'preferredPeriod',
+             'appointmentType', 'message', 'status', 'createdAt'])
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1000
+        && request.resource.data.preferredPeriod in ['MORNING', 'AFTERNOON', 'EVENING']
+        && request.resource.data.appointmentType in ['CABINET', 'HOME']
+        && isVerifiedPro(request.resource.data.professionalId);
+
+      allow update: if signedIn() && (
+        // (a) équipe du cabinet : champs de traitement uniquement + transition de statut valide
+        ( canAccessPro(resource.data.professionalId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt', 'handledBy', 'proposedDate', 'proposedPeriod',
+                         'proposalStatus', 'appointmentId'])
+          && validTransition(resource.data.status, request.resource.data.status)
+          // ACCEPTED n'est possible que si le rendez-vous est créé dans la même opération atomique
+          && (request.resource.data.status != 'ACCEPTED' || resource.data.status == 'ACCEPTED'
+              || existsAfter(/databases/$(database)/documents/appointments/$(reqId)))
+          // une contre-proposition ne peut être posée que sur une demande encore ouverte, en PENDING
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['proposedDate', 'proposalStatus'])
+              || (resource.data.status in ['NEW', 'VIEWED', 'CONTACTED']
+                  && request.resource.data.proposalStatus == 'PENDING'))
+        )
+        ||
+        // (b) patient : répond à une contre-proposition (uniquement ce champ)
+        ( resource.data.patientId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['proposalStatus', 'updatedAt'])
+          && resource.data.proposalStatus == 'PENDING'
+          && request.resource.data.proposalStatus in ['ACCEPTED_BY_PATIENT', 'DECLINED_BY_PATIENT'] )
+      );
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ request_private (notes internes)
+    // Collection séparée : Firestore n'a pas de sécurité au niveau du champ. Si la note était dans
+    // appointment_requests, le patient (qui lit sa propre demande) pourrait la lire.
+    match /request_private/{reqId} {
+      allow get: if signedIn() && (resource == null || canAccessPro(resource.data.professionalId));
+      allow list: if false;
+
+      allow create: if signedIn()
+        && canAccessPro(request.resource.data.professionalId)
+        && get(/databases/$(database)/documents/appointment_requests/$(reqId)).data.professionalId
+             == request.resource.data.professionalId
+        && request.resource.data.keys().hasOnly(['professionalId', 'note', 'updatedBy', 'updatedByName',
+             'updatedByRole', 'updatedAt'])
+        && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedByRole in ['PROFESSIONAL', 'SECRETARIAT']
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && canAccessPro(resource.data.professionalId)
+        && request.resource.data.professionalId == resource.data.professionalId
+        && request.resource.data.keys().hasOnly(['professionalId', 'note', 'updatedBy', 'updatedByName',
+             'updatedByRole', 'updatedAt'])
+        && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedByRole in ['PROFESSIONAL', 'SECRETARIAT']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ appointments
+    // ID du document = ID de la demande : impossible d'avoir deux rendez-vous pour la même demande.
+    match /appointments/{apptId} {
+      allow get: if signedIn() && (resource == null
+        || resource.data.patientId == request.auth.uid || canAccessPro(resource.data.professionalId));
+      allow list: if signedIn()
+        && (resource.data.patientId == request.auth.uid || canAccessPro(resource.data.professionalId));
+
+      allow create: if signedIn()
+        && canAccessPro(request.resource.data.professionalId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.requestId == apptId
+        && request.resource.data.status == 'SCHEDULED'
+        && get(/databases/$(database)/documents/appointment_requests/$(apptId)).data.professionalId
+             == request.resource.data.professionalId
+        && get(/databases/$(database)/documents/appointment_requests/$(apptId)).data.patientId
+             == request.resource.data.patientId
+        && getAfter(/databases/$(database)/documents/appointment_requests/$(apptId)).data.status == 'ACCEPTED';
+
+      allow update: if signedIn()
+        && canAccessPro(resource.data.professionalId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startDate', 'period', 'updatedAt'])
+        && request.resource.data.status in ['SCHEDULED', 'CANCELLED', 'DONE'];
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ conversations + messages
+    function canReadConv(c) {
+      return signedIn() && (request.auth.uid == c.patientId || canAccessPro(c.professionalId));
+    }
+
+    function convData(convId) {
+      return get(/databases/$(database)/documents/conversations/$(convId)).data;
+    }
+
+    function validSender(c, role) {
+      return (role == 'PATIENT' && request.auth.uid == c.patientId)
+        || (role == 'PROFESSIONAL' && isOwner(c.professionalId))
+        || (role == 'SECRETARIAT' && isSecretaryOf(c.professionalId));
+    }
+
+    match /conversations/{convId} {
+      allow get: if signedIn() && (resource == null || canReadConv(resource.data));
+      allow list: if signedIn() && canReadConv(resource.data);
+
+      // Création : le patient ou l'équipe du cabinet, uniquement entre le patient et le cabinet d'une demande réelle.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['professionalId', 'patientId', 'patientName', 'requestId',
+             'participants', 'lastMessage', 'lastMessageAt', 'unreadForProfessional', 'unreadForPatient', 'createdAt'])
+        && convId == request.resource.data.professionalId + '_' + request.resource.data.patientId
+        && request.resource.data.participants == [request.resource.data.professionalId, request.resource.data.patientId]
+        && (request.auth.uid == request.resource.data.patientId || canAccessPro(request.resource.data.professionalId))
+        && get(/databases/$(database)/documents/appointment_requests/$(request.resource.data.requestId)).data.professionalId
+             == request.resource.data.professionalId
+        && get(/databases/$(database)/documents/appointment_requests/$(request.resource.data.requestId)).data.patientId
+             == request.resource.data.patientId;
+
+      // Seuls l'aperçu et les compteurs peuvent changer.
+      allow update: if canReadConv(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastMessage', 'lastMessageAt', 'unreadForProfessional', 'unreadForPatient']);
+
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if canReadConv(convData(convId));
+
+        allow create: if signedIn()
+          && validSender(convData(convId), request.resource.data.senderRole)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.conversationId == convId
+          && request.resource.data.keys().hasOnly(['conversationId', 'senderId', 'senderRole', 'content',
+               'timestamp', 'isRead'])
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 2000
+          && request.resource.data.isRead == false
+          && request.resource.data.timestamp == request.time;
+
+        // Seul le DESTINATAIRE peut marquer un message comme lu.
+        allow update: if canReadConv(convData(convId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+          && request.resource.data.isRead == true
+          && resource.data.senderId != request.auth.uid;
+
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------ notifications
+    // Créées par un backend de confiance (Cloud Functions / Admin SDK), jamais par un client.
+    match /notifications/{notifId} {
+      allow get, list: if signedIn() && canAccessPro(resource.data.professionalId);
+      allow update: if signedIn() && canAccessPro(resource.data.professionalId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+        && request.resource.data.isRead == true;
+      allow create, delete: if false;
+    }
+
+    // ------------------------------------------------------------------ fcm_tokens
+    match /fcm_tokens/{uid} {
+      allow read: if false;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token', 'professionalId', 'updatedAt'])
+        && request.resource.data.token is string && request.resource.data.token.size() <= 4096
+        && canAccessPro(request.resource.data.professionalId);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // =================================================================================
+    //  DEV ONLY — NE JAMAIS DÉPLOYER EN PRODUCTION
+    //  Autorise le bouton "Générer des données d'exemple" (build debug) : un professionnel
+    //  peut créer/mettre à jour des documents marqués isSample == true pour SON cabinet.
+    //  Les règles Firestore s'additionnent : ces blocs s'ajoutent aux règles ci-dessus.
+    // =================================================================================
+    match /appointment_requests/{id} {
+      allow create, update: if signedIn()
+        && request.resource.data.isSample == true
+        && (resource == null || resource.data.isSample == true)
+        && canAccessPro(request.resource.data.professionalId);
+    }
+    match /conversations/{convId} {
+      allow create, update: if signedIn()
+        && request.resource.data.isSample == true
+        && (resource == null || resource.data.isSample == true)
+        && canAccessPro(request.resource.data.professionalId);
+      match /messages/{msgId} {
+        allow create, update: if signedIn()
+          && request.resource.data.isSample == true
+          && canAccessPro(getAfter(/databases/$(database)/documents/conversations/$(convId)).data.professionalId);
+      }
+    }
+  }
+}

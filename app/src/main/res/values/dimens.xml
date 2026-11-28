@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="margin_screen">16dp</dimen>
+    <dimen name="gutter">12dp</dimen>
+    <dimen name="radius_card">8dp</dimen>
+    <dimen name="touch_target">44dp</dimen>
+    <dimen name="avatar_small">40dp</dimen>
+    <dimen name="avatar_medium">48dp</dimen>
+    <dimen name="avatar_large">88dp</dimen>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palette issue de DESIGN.md (Espace Pro Para) -->
+<resources>
+    <!-- Marque -->
+    <color name="para_primary">#006699</color>
+    <color name="para_primary_dark">#004C73</color>
+    <color name="para_primary_fixed">#CCE5FF</color>
+    <color name="para_on_primary">#FFFFFF</color>
+    <color name="para_secondary">#546E7A</color>
+    <color name="para_secondary_text">#455A64</color>
+    <color name="para_secondary_container">#CBE7F5</color>
+    <color name="para_urgent">#D32F2F</color>
+
+    <!-- Surfaces -->
+    <color name="para_background">#F8F9FA</color>
+    <color name="para_surface">#FFFFFF</color>
+    <color name="para_surface_low">#F3F4F5</color>
+    <color name="para_surface_container">#EDEEEF</color>
+    <color name="para_outline">#E0E6ED</color>
+    <color name="para_input_outline">#CFD8DC</color>
+
+    <!-- Texte -->
+    <color name="para_on_surface">#191C1D</color>
+    <color name="para_on_surface_variant">#40484F</color>
+    <color name="para_text_muted">#707880</color>
+    <color name="para_nav_inactive">#8A949B</color>
+
+    <!-- Statuts : fond / texte / accent -->
+    <color name="status_new_fill">#FFEBEE</color>
+    <color name="status_new_text">#C62828</color>
+    <color name="status_new_accent">#D32F2F</color>
+    <color name="status_viewed_fill">#FFF3E0</color>
+    <color name="status_viewed_text">#EF6C00</color>
+    <color name="status_viewed_accent">#F57C00</color>
+    <color name="status_contacted_fill">#E1F5FE</color>
+    <color name="status_contacted_text">#0277BD</color>
+    <color name="status_contacted_accent">#0288D1</color>
+    <color name="status_accepted_fill">#E8F5E9</color>
+    <color name="status_accepted_text">#1B5E20</color>
+    <color name="status_accepted_accent">#2E7D32</color>
+    <color name="status_declined_fill">#F5F5F5</color>
+    <color name="status_declined_text">#616161</color>
+    <color name="status_declined_accent">#757575</color>
+
+    <!-- Bannières -->
+    <color name="banner_info_bg">#E1F2FA</color>
+    <color name="banner_warning_bg">#EAEFF2</color>
+    <color name="online_green">#2E7D32</color>
+
+    <color name="ic_launcher_background">#006699</color>
+    <color name="transparent">#00000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>

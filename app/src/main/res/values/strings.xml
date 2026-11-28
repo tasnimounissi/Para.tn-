@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toute l'interface est en français. Apostrophe typographique ’ utilisée pour éviter l'échappement. -->
+<resources>
+    <string name="app_name">Para.tn Pro</string>
+    <string name="app_brand">Para.tn</string>
+    <string name="brand_espace_pro">Espace Pro</string>
+
+    <!-- Descriptions d'accessibilité -->
+    <string name="cd_back">Retour</string>
+    <string name="cd_logo">Logo Para.tn</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_profile">Profil</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_call">Appeler</string>
+    <string name="action_view_details">Voir détails</string>
+    <string name="action_accept">Accepter le rendez-vous</string>
+    <string name="action_confirm_proposed">Confirmer la date proposée</string>
+    <string name="action_propose_date">Proposer une autre date</string>
+    <string name="action_propose_send">Envoyer la proposition</string>
+    <string name="action_refuse">Refuser la demande</string>
+
+    <!-- Connexion -->
+    <string name="login_title">Espace Professionnel</string>
+    <string name="login_subtitle">Connectez-vous pour gérer vos demandes de rendez-vous</string>
+    <string name="login_email_hint">Adresse e-mail</string>
+    <string name="login_password_hint">Mot de passe</string>
+    <string name="login_button">Se connecter</string>
+    <string name="login_forgot_password">Mot de passe oublié ?</string>
+    <string name="login_footer">Accès réservé aux professionnels paramédicaux et à leur secrétariat autorisé.</string>
+    <string name="login_firebase_not_configured">Firebase n’est pas configuré. Ajoutez le fichier app/google-services.json (voir README.md, étape 2), puis relancez la compilation.</string>
+    <string name="forgot_title">Réinitialiser le mot de passe</string>
+    <string name="forgot_message">Saisissez votre adresse e-mail : vous recevrez un lien de réinitialisation.</string>
+    <string name="forgot_send">Envoyer le lien</string>
+    <string name="forgot_sent">Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé.</string>
+    <string name="error_invalid_email">Adresse e-mail invalide.</string>
+    <string name="error_empty_password">Veuillez saisir votre mot de passe.</string>
+
+    <!-- Navigation -->
+    <string name="nav_requests">Demandes</string>
+    <string name="nav_messages">Messagerie</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Demandes -->
+    <string name="requests_title">Demandes</string>
+    <string name="requests_subtitle">Aperçu en temps réel · %1$s</string>
+    <string name="requests_search_hint">Rechercher patient, acte, téléphone…</string>
+    <string name="requests_empty_title">Aucune demande</string>
+    <string name="requests_empty_message">Aucune demande de rendez-vous reçue pour le moment.</string>
+    <string name="requests_empty_filter">Aucune demande ne correspond à ce filtre.</string>
+    <string name="context_secretariat">Secrétariat</string>
+    <string name="sync_live">En direct</string>
+    <string name="sync_offline">Hors ligne</string>
+    <string name="stat_new">Nouvelles</string>
+    <string name="stat_confirmed">Confirmées</string>
+    <string name="stat_pending">En attente</string>
+    <string name="filter_all">Toutes</string>
+    <string name="filter_new">Nouvelles</string>
+    <string name="filter_viewed">Vues</string>
+    <string name="filter_contacted">Contactées</string>
+    <string name="filter_accepted">Acceptées</string>
+    <string name="filter_refused">Refusées</string>
+    <string name="filter_closed">Clôturées</string>
+    <string name="filter_count_format">%1$s  %2$d</string>
+    <string name="error_no_phone">Aucun numéro de téléphone disponible.</string>
+    <string name="error_no_dialer">Aucune application de téléphone trouvée.</string>
+
+    <!-- Détails -->
+    <string name="details_title">Détails de la demande</string>
+    <string name="details_received_at">Reçue le %1$s (%2$s)</string>
+    <string name="details_patient_info">Informations patient</string>
+    <string name="details_send_message">Envoyer un message</string>
+    <string name="details_appointment_info">Prestation et créneau</string>
+    <string name="details_service">Service demandé</string>
+    <string name="details_date">Date souhaitée</string>
+    <string name="details_period">Période préférée</string>
+    <string name="details_type">Type de rendez-vous</string>
+    <string name="details_address">Adresse du patient</string>
+    <string name="details_patient_message">Message du patient</string>
+    <string name="warning_no_sensitive_details">Ne partagez pas de détails médicaux sensibles.</string>
+    <string name="details_internal_notes">Notes internes</string>
+    <string name="details_notes_visibility">Visibles uniquement par l’équipe du cabinet</string>
+    <string name="details_note_hint">Note interne</string>
+    <string name="details_note_placeholder">Ajouter une note interne (facultatif)...</string>
+    <string name="details_save_note">Enregistrer la note</string>
+    <string name="details_note_saved">Note enregistrée.</string>
+    <string name="details_note_unchanged">Aucune modification à enregistrer.</string>
+    <string name="details_note_meta">Dernière modification par %1$s (%2$s) · %3$s</string>
+    <string name="role_secretariat_short">secrétariat</string>
+    <string name="role_professional_short">praticien</string>
+    <string name="error_note_too_long">La note est trop longue (2000 caractères maximum).</string>
+    <string name="details_mark_contacted">Marquer comme contactée</string>
+    <string name="details_close_request">Clôturer</string>
+    <string name="confirm_accept_title">Accepter ce rendez-vous ?</string>
+    <string name="confirm_accept_message">Le rendez-vous sera créé dans votre agenda et la demande passera à « Acceptée ».</string>
+    <string name="confirm_refuse_title">Refuser cette demande ?</string>
+    <string name="confirm_refuse_message">Le patient sera informé que la demande est refusée.</string>
+    <string name="confirm_close_title">Clôturer cette demande ?</string>
+    <string name="confirm_close_message">Une demande clôturée ne peut plus être modifiée.</string>
+    <string name="confirm_propose_title">Proposer cette date ?</string>
+    <string name="confirm_propose_message">Proposer le %1$s au patient ? Le rendez-vous ne sera confirmé que si le patient accepte.</string>
+    <string name="msg_accepted">Rendez-vous accepté et ajouté à votre agenda.</string>
+    <string name="msg_refused">Demande refusée.</string>
+    <string name="msg_proposed">Proposition enregistrée. En attente de la réponse du patient.</string>
+    <string name="msg_status_updated">Statut mis à jour.</string>
+
+    <!-- Messagerie -->
+    <string name="conversations_empty_title">Aucune conversation</string>
+    <string name="conversations_empty_message">Ouvrez une demande puis touchez « Envoyer un message » pour écrire à un patient.</string>
+    <string name="conversation_no_message">Aucun message</string>
+    <string name="warning_no_sensitive_chat">Ne partagez pas de détails médicaux sensibles via cette messagerie.</string>
+    <string name="chat_input_hint">Écrivez votre réponse...</string>
+    <string name="chat_send">Envoyer</string>
+    <string name="chat_empty">Aucun message pour le moment.\nÉcrivez votre première réponse.</string>
+    <string name="chat_connecting">Connexion…</string>
+    <string name="chat_connected">Connecté</string>
+    <string name="chat_offline">Hors ligne</string>
+    <string name="chat_sending">Envoi…</string>
+
+    <!-- Profil -->
+    <string name="profile_cabinet">Cabinet</string>
+    <string name="profile_phone">Téléphone</string>
+    <string name="profile_email">E-mail</string>
+    <string name="profile_address">Adresse</string>
+    <string name="profile_role">Rôle du compte</string>
+    <string name="profile_edit">Modifier mon profil</string>
+    <string name="profile_manage_team">Gérer mon secrétariat</string>
+    <string name="profile_settings">Paramètres</string>
+    <string name="profile_logout">Se déconnecter</string>
+    <string name="profile_saved">Profil mis à jour.</string>
+    <string name="profile_secretary_of">Secrétariat de %1$s</string>
+    <string name="profile_acting_for">Vous agissez pour %1$s — %2$s</string>
+    <string name="logout_title">Se déconnecter ?</string>
+    <string name="logout_message">Vous devrez vous reconnecter pour accéder à vos demandes.</string>
+
+    <!-- Modifier le profil -->
+    <string name="edit_first_name">Prénom</string>
+    <string name="edit_last_name">Nom</string>
+    <string name="edit_specialty">Spécialité</string>
+    <string name="edit_cabinet">Nom du cabinet</string>
+    <string name="edit_phone">Téléphone</string>
+    <string name="edit_address">Adresse</string>
+    <string name="edit_photo_url">URL de la photo de profil (https)</string>
+    <string name="edit_email">E-mail (non modifiable)</string>
+    <string name="edit_hint_readonly">Le statut « vérifié » et le rôle ne peuvent être modifiés que par l’administrateur Para.tn.</string>
+    <string name="error_required">Champ obligatoire.</string>
+    <string name="error_invalid_phone">Numéro de téléphone invalide.</string>
+    <string name="error_invalid_url">L’URL doit commencer par https://</string>
+
+    <!-- Secrétariat -->
+    <string name="team_info">Seuls les secrétaires que vous autorisez ici peuvent consulter et traiter les demandes de votre cabinet. Vous pouvez retirer cet accès à tout moment.</string>
+    <string name="team_empty">Aucun secrétaire autorisé pour le moment.</string>
+    <string name="team_add">Ajouter un secrétaire</string>
+    <string name="team_add_message">Saisissez l’e-mail du compte secrétariat à autoriser. Le compte doit déjà exister.</string>
+    <string name="team_authorize">Autoriser</string>
+    <string name="team_added">Secrétaire autorisé.</string>
+    <string name="team_remove">Retirer</string>
+    <string name="team_remove_message">Retirer l’accès de %1$s à votre cabinet ?</string>
+
+    <!-- Paramètres -->
+    <string name="settings_notifications">Notifications du système</string>
+    <string name="settings_reset_password">Réinitialiser mon mot de passe</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_privacy">Cette application ne stocke aucun dossier médical. Ne saisissez pas de données de santé sensibles dans les messages ou les notes.</string>
+    <string name="settings_dev_title">Outils de développement</string>
+    <string name="settings_dev_info">Visible uniquement dans un build debug. Crée des demandes et une conversation d’exemple (données fictives).</string>
+    <string name="settings_dev_seed">Générer des données d’exemple</string>
+    <string name="settings_dev_done">%1$d demandes d’exemple créées.</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">Aucune notification.</string>
+    <string name="notif_channel_name">Demandes et messages</string>
+    <string name="notif_channel_description">Nouvelles demandes de rendez-vous et messages des patients</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ParaTn" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/para_primary</item>
+        <item name="colorOnPrimary">@color/para_on_primary</item>
+        <item name="colorPrimaryContainer">@color/para_primary_fixed</item>
+        <item name="colorOnPrimaryContainer">@color/para_primary_dark</item>
+        <item name="colorSecondary">@color/para_secondary</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/para_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/para_secondary_text</item>
+        <item name="colorTertiary">@color/para_urgent</item>
+        <item name="colorError">@color/para_urgent</item>
+        <item name="android:colorBackground">@color/para_background</item>
+        <item name="colorSurface">@color/para_surface</item>
+        <item name="colorOnSurface">@color/para_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/para_on_surface_variant</item>
+        <item name="colorOutline">@color/para_input_outline</item>
+        <item name="colorOutlineVariant">@color/para_outline</item>
+
+        <!-- Barre d'état claire, icônes sombres -->
+        <item name="android:statusBarColor">@color/para_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/para_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- Typographie : Roboto (police système). Voir README pour utiliser Inter. -->
+        <item name="android:fontFamily">sans-serif</item>
+
+        <item name="materialButtonStyle">@style/Widget.Para.Button.Primary</item>
+    </style>
+</resources>

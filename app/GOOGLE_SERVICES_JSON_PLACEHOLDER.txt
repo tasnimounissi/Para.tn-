@@ -1,0 +1,8 @@
+PLACE YOUR OWN FILE HERE:  app/google-services.json
+
+This file is specific to YOUR Firebase project and is intentionally NOT included
+(and ignored by .gitignore). Download it from:
+  Firebase console -> Project settings -> Your apps -> Android (com.paratn.professional) -> google-services.json
+Then copy it next to app/build.gradle and sync Gradle. See docs/SETUP.md step 3.
+
+Do not invent or edit this file by hand. Never put service-account / private keys in this project.

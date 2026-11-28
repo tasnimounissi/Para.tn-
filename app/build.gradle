@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.paratn.professional'
+
+    // compileSdk = version de l'API Android avec laquelle on COMPILE (bibliothèques récentes).
+    // targetSdk  = comportement runtime déclaré (Google Play exige une valeur récente).
+    // minSdk     = version minimale supportée : API 27 = Android 8.1 (demande du cahier des charges).
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.paratn.professional'
+        minSdk 27
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildFeatures {
+        buildConfig true   // pour BuildConfig.DEBUG (outils de développement)
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // --- Interface (XML + Material Design 3) ---
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+
+    // --- Firebase : la BoM fixe des versions compatibles entre elles ---
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-messaging'
+}
+
+// Le plugin Google Services lit app/google-services.json. Comme ce fichier est personnel
+// (il n'est PAS fourni), on n'applique le plugin que s'il existe : le projet se synchronise
+// et se compile même avant la configuration Firebase (l'application affichera alors un
+// message "Firebase non configuré" au lieu de planter).
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}

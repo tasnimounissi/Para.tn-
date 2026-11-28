@@ -1,0 +1,6 @@
+// Fichier de build RACINE : il ne déclare que les plugins (sans les appliquer).
+// Chaque module (ici :app) choisit ensuite les plugins qu'il applique.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+    id 'com.google.gms.google-services' version '4.4.2' apply false
+}

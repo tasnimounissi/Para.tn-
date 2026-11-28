@@ -1,9 +1,13 @@
 package com.paratn.professional.data;
 
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.paratn.professional.models.Professional;
 import com.paratn.professional.utils.Constants;
 import com.paratn.professional.utils.FirebaseErrorMapper;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Lecture et mise à jour du profil professionnel (collection professionals). */
 public class ProfessionalRepository {
@@ -22,11 +26,26 @@ public class ProfessionalRepository {
                 .addOnFailureListener(e -> cb.onError(FirebaseErrorMapper.map(e)));
     }
 
-    /** N'écrit que les champs modifiables ; isVerified et accountRole sont refusés par les règles. */
+    /** N'écrit que les champs modifiables ; isVerified et accountrole sont refusés par les règles. */
     public void updateProfile(final Professional professional, final RepositoryCallback<Professional> cb) {
         db.collection(Constants.COL_PROFESSIONALS).document(professional.getId())
                 .update(FirestoreMapper.professionalProfileUpdate(professional))
                 .addOnSuccessListener(v -> cb.onSuccess(professional))
+                .addOnFailureListener(e -> cb.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    public void getVerifiedBySpecialty(String specialty, final RepositoryCallback<List<Professional>> cb) {
+        db.collection(Constants.COL_PROFESSIONALS)
+                .whereEqualTo(Constants.F_SPECIALTY, specialty)
+                .whereEqualTo(Constants.F_IS_VERIFIED, true)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    List<Professional> result = new ArrayList<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        result.add(FirestoreMapper.toProfessional(doc));
+                    }
+                    cb.onSuccess(result);
+                })
                 .addOnFailureListener(e -> cb.onError(FirebaseErrorMapper.map(e)));
     }
 }

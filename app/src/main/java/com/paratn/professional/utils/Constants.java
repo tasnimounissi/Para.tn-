@@ -27,7 +27,7 @@ public final class Constants {
     public static final String F_ID = "id";
     public static final String F_FIRST_NAME = "firstName";
     public static final String F_LAST_NAME = "lastName";
-    public static final String F_EMAIL = "email";
+    public static final String F_EMAIL = "e-mail";
     public static final String F_PHONE = "phone";
     public static final String F_SPECIALTY = "specialty";
     public static final String F_CABINET_NAME = "cabinetName";
@@ -35,6 +35,7 @@ public final class Constants {
     public static final String F_PROFILE_IMAGE_URL = "profileImageUrl";
     public static final String F_ACCOUNT_ROLE = "accountRole";
     public static final String F_IS_VERIFIED = "isVerified";
+    public static final String F_REGION = "region";
 
     // ---- Demandes ----
     public static final String F_PROFESSIONAL_ID = "professionalId";

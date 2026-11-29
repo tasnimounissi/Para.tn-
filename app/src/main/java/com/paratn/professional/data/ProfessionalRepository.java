@@ -34,10 +34,11 @@ public class ProfessionalRepository {
                 .addOnFailureListener(e -> cb.onError(FirebaseErrorMapper.map(e)));
     }
 
-    public void getVerifiedBySpecialty(String specialty, final RepositoryCallback<List<Professional>> cb) {
+    public void getVerifiedBySpecialty(String specialty,String region, final RepositoryCallback<List<Professional>> cb) {
         db.collection(Constants.COL_PROFESSIONALS)
                 .whereEqualTo(Constants.F_SPECIALTY, specialty)
                 .whereEqualTo(Constants.F_IS_VERIFIED, true)
+                .whereEqualTo(Constants.F_REGION, region)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     List<Professional> result = new ArrayList<>();
